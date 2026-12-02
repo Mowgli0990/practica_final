@@ -7,7 +7,6 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const { createClient } = supabase;
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Nombre de la tabla (cámbialo por tu nombre si lo requiere el profesor)
 const TABLA = 'jose_eduardo';
 const BUCKET = 'documentos';
 
@@ -18,9 +17,6 @@ let categoriaActual = 'todos';
 let idAEliminar = null;
 let modoEdicion = false;
 
-// ============================================================
-// UTILIDADES
-// ============================================================
 function mostrarLoading(show) {
   document.getElementById('loadingOverlay').classList.toggle('d-none', !show);
 }
@@ -47,9 +43,7 @@ function toast(mensaje, tipo = 'success') {
   setTimeout(() => container.remove(), 3500);
 }
 
-// ============================================================
-// SESIONES
-// ============================================================
+
 async function verificarSesion() {
   try {
     const { data: { session }, error } = await supabaseClient.auth.getSession();
@@ -67,7 +61,7 @@ async function verificarSesion() {
   }
 }
 
-// Escuchar cambios de auth (persistencia automática de Supabase)
+
 supabaseClient.auth.onAuthStateChange((event, session) => {
   if (event === 'SIGNED_IN' && session) {
     usuarioActual = session.user;
@@ -92,7 +86,6 @@ function mostrarApp() {
   document.getElementById('nombreAlumno').textContent = nombre;
 }
 
-// Login
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   mostrarLoading(true);
@@ -109,7 +102,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   }
 });
 
-// Registro
+
 document.getElementById('registerForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   mostrarLoading(true);
@@ -132,7 +125,7 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
   }
 });
 
-// Cerrar sesión
+
 async function cerrarSesion() {
   mostrarLoading(true);
   try {
@@ -146,9 +139,6 @@ async function cerrarSesion() {
   }
 }
 
-// ============================================================
-// PETICIONES A LA BASE DE DATOS Y STORAGE (async/await)
-// ============================================================
 async function cargarArchivos() {
   if (!usuarioActual) return;
   mostrarLoading(true);
@@ -187,7 +177,6 @@ async function guardarArchivo(e) {
     let file_path = null;
     let file_url = null;
 
-    // Subir archivo si hay uno nuevo
     if (file) {
       const ext = file.name.split('.').pop();
       const path = `${usuarioActual.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
@@ -203,7 +192,7 @@ async function guardarArchivo(e) {
     }
 
     if (modoEdicion && id) {
-      // Actualizar registro
+   
       const updateData = {
         nombre,
         tipo_documento: tipo,
@@ -282,9 +271,7 @@ async function eliminarArchivo() {
   }
 }
 
-// ============================================================
-// UI / RENDER
-// ============================================================
+
 function renderArchivos() {
   let filtrados = archivos;
   if (categoriaActual !== 'todos') {
@@ -383,7 +370,7 @@ function filtrarCategoria(cat) {
   document.getElementById('tituloSeccion').textContent =
     cat === 'todos' ? 'Todos los archivos' : cat;
   renderArchivos();
-  // Cerrar sidebar en móvil
+
   document.getElementById('sidebar').classList.remove('show');
   document.getElementById('sidebarOverlay').classList.remove('show');
 }
@@ -413,7 +400,6 @@ function prepararEliminar(id) {
   new bootstrap.Modal(document.getElementById('modalConfirmar')).show();
 }
 
-// Event listeners del modal
 document.getElementById('modalSubir').addEventListener('show.bs.modal', () => {
   if (!modoEdicion) {
     document.getElementById('modalTitulo').textContent = 'Subir documento';
@@ -432,7 +418,7 @@ document.getElementById('modalSubir').addEventListener('hidden.bs.modal', () => 
 document.getElementById('formArchivo').addEventListener('submit', guardarArchivo);
 document.getElementById('btnConfirmarEliminar').addEventListener('click', eliminarArchivo);
 
-// Sidebar móvil
+
 document.getElementById('sidebarToggle').addEventListener('click', () => {
   document.getElementById('sidebar').classList.toggle('show');
   document.getElementById('sidebarOverlay').classList.toggle('show');
@@ -443,5 +429,4 @@ document.getElementById('sidebarOverlay').addEventListener('click', () => {
   document.getElementById('sidebarOverlay').classList.remove('show');
 });
 
-// Iniciar la aplicación
 verificarSesion();
